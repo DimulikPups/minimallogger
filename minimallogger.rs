@@ -11,18 +11,20 @@ pub trait Logger {
     fn lastlog(&mut self, message: &str) -> std::io::Result<&mut Self>;
     fn write_to_file(&mut self, message: &str) -> std::io::Result<()>;
 }
-
 pub struct MinimalLogger {
     file: Option<std::fs::File>,
 }
-
+impl Default for MinimalLogger {
+    fn default() -> Self {
+        Self { file: None }
+    }
+}
 impl MinimalLogger {
     pub fn new(file_path: &str) -> std::io::Result<Self> {
         let file = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
             .open(file_path)?;
-
         Ok(Self { file: Some(file) })
     }
 
@@ -37,24 +39,13 @@ impl MinimalLogger {
         message: &str,
     ) -> std::io::Result<&mut Self> {
         let time = self.get_time();
-
         let message_to_file = format!("{file_prefix} | {time} | {message}");
-
         let message_to_console = format!("{console_prefix} ⌗ {time} » {message}");
-
         println!("{message_to_console}");
         self.write_to_file(&message_to_file)?;
-
         Ok(self)
     }
 }
-
-impl Default for MinimalLogger {
-    fn default() -> Self {
-        Self { file: None }
-    }
-}
-
 impl Logger for MinimalLogger {
     fn trace(&mut self, message: &str) -> std::io::Result<&mut Self> {
         println!("  {}", "[TRACE]".cyan());
@@ -84,7 +75,6 @@ impl Logger for MinimalLogger {
         self.log_line("  ⤷", "  ⤷".to_string(), message)?;
         self.write_to_file("")?;
         println!();
-
         Ok(self)
     }
 
