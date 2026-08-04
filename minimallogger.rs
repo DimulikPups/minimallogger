@@ -57,18 +57,22 @@ impl Default for MinimalLogger {
 
 impl Logger for MinimalLogger {
     fn trace(&mut self, message: &str) -> std::io::Result<&mut Self> {
+        println!("  {}", "[TRACE]".cyan());
         self.log_line("→", "→".bright_black().to_string(), message)
     }
 
     fn error(&mut self, message: &str) -> std::io::Result<&mut Self> {
+        println!("  {}", "[ERROR]".red());
         self.log_line("→", "→".red().to_string(), message)
     }
 
     fn debug(&mut self, message: &str) -> std::io::Result<&mut Self> {
+        println!("  {}", "[DEBUG]".green());
         self.log_line("→", "→".green().to_string(), message)
     }
 
     fn warning(&mut self, message: &str) -> std::io::Result<&mut Self> {
+        println!("  {}", "[WARNING]".magenta());
         self.log_line("→", "→".magenta().to_string(), message)
     }
 
